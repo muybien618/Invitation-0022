@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>人格邀约</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- tsParticles -->
+  <script src="https://cdn.jsdelivr.net/npm/tsparticles@3/tsparticles.bundle.min.js"></script>
+
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      overscroll-behavior: none; /* 禁止下拉回弹 */
+      touch-action: none;
+      background: #0b0016;
+      font-family: "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .hidden-screen {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.08);
+    }
+
+    .cosmic-title {
+      background: linear-gradient(135deg, #f5d0fe, #c084fc, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .glow-btn {
+      box-shadow: 0 0 25px rgba(168, 85, 247, 0.45);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 粒子背景 -->
+  <div id="tsparticles" class="absolute inset-0 -z-10"></div>
+
+  <!-- 第一屏 -->
+  <section id="screen1" class="screen">
+    <p class="text-sm tracking-widest text-purple-300 mb-6 opacity-70">
+      SIGNAL DETECTED
+    </p>
+
+    <h1 class="text-4xl md:text-6xl font-extrabold cosmic-title mb-10 leading-tight">
+      你被某个系统<br />选中了
+    </h1>
+
+    <p class="text-base text-purple-200 mb-12 max-w-md opacity-80">
+      这不是巧合。<br />
+      这是一次人格层面的邀约。
+    </p>
+
+    <button
+      id="enterBtn"
+      class="px-12 py-4 rounded-full bg-purple-600 hover:bg-purple-500 transition glow-btn text-lg"
+    >
+      接收信号
+    </button>
+  </section>
+
+  <!-- 第二屏 -->
+  <section id="screen2" class="screen hidden-screen">
+    <p class="text-purple-300 mb-6 tracking-wide opacity-80">
+      QUESTION_01
+    </p>
+
+    <!-- 暗紫色文字 -->
+    <p class="text-purple-800 text-2xl md:text-3xl leading-relaxed mb-14 max-w-lg">
+      上海科技馆重新开启了。<br />
+      如果有人邀请你一起前往，<br />
+      你会接受吗？
+    </p>
+
+    <div class="flex gap-10">
+      <button
+        onclick="submitChoice('yes')"
+        class="px-10 py-4 rounded-full bg-purple-600 hover:bg-purple-500 transition glow-btn"
+      >
+        我会
+      </button>
+      <button
+        onclick="submitChoice('no')"
+        class="px-10 py-4 rounded-full bg-gray-700 hover:bg-gray-600 transition"
+      >
+        不确定
+      </button>
+    </div>
+
+    <p id="thanksText" class="mt-16 text-xl text-purple-200 hidden">
+      信号已记录。<br />
+      系统正在解析你的选择……
+    </p>
+  </section>
+
+  <script>
+    /* ====== 微信 H5 强制全屏适配 ====== */
+    function resize() {
+      document.body.style.height = window.innerHeight + "px";
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    /* ====== 屏幕切换 ====== */
+    const screen1 = document.getElementById("screen1");
+    const screen2 = document.getElementById("screen2");
+
+    document.getElementById("enterBtn").addEventListener("click", () => {
+      screen1.classList.add("hidden-screen");
+      screen2.classList.remove("hidden-screen");
+    });
+
+    /* ====== 提交选择 ====== */
+    function submitChoice(choice) {
+      fetch("https://script.google.com/macros/s/AKfycbyPIR2xqKbkkt5D9qnpmKKD_eSKVViMb5nt9ePDf1qK3Yx-fGFR5IsSExoFCT4TBM17/exec", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          choice,
+          ua: navigator.userAgent,
+          time: new Date().toISOString()
+        })
+      })
+      .then(res => res.text())
+      .then(res => {
+        console.log("Google Sheet 返回：", res);
+        document.getElementById("thanksText").classList.remove("hidden");
+      })
+      .catch(err => {
+        console.error("提交失败:", err);
+        document.getElementById("thanksText").classList.remove("hidden");
+      });
+    }
+
+    /* ====== 粒子背景 ====== */
+    tsParticles.load("tsparticles", {
+      background: { color: "#0b0016" },
+      particles: {
+        number: { value: 90 },
+        color: { value: ["#c084fc", "#a855f7", "#e9d5ff"] },
+        opacity: { value: 0.5 },
+        size: { value: { min: 1, max: 3 } },
+        move: {
+          enable: true,
+          speed: 0.35,
+          direction: "none",
+          outModes: "out"
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>
